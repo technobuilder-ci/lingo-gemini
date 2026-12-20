@@ -86,7 +86,8 @@ input[type=range]{flex:1}
 .spkbtn:active{transform:scale(.97)}
 .sayword{font-size:22px;font-weight:800;margin-bottom:10px}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);color:var(--fg);border-radius:16px;padding:14px 16px;font-size:16px;font-family:inherit;cursor:pointer;transition:transform .12s ease,background .2s,border-color .2s}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);color:var(--fg);border-radius:16px;padding:13px 16px;margin:0;font-size:16px;font-family:inherit;cursor:pointer;transition:transform .12s ease,background .2s,border-color .2s}
+.opt:hover{border-color:rgba(124,108,246,.5)}
 .opt:active{transform:scale(.985)}
 .opt .k{flex:0 0 28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);font-size:13px;font-weight:800;color:var(--mut)}
 .opt .t{flex:1}
@@ -293,7 +294,8 @@ function mk(w,dir,pool,kind){
  return{q:dir?"كيف تقول «"+w[1]+"»؟":"ما معنى «"+w[0]+"»؟",opts:opts,ok:opts.indexOf(w[b]),kind:kind,say:dir?null:w[0]};
 }
 function buildQs(code,idx){
- const pool=poolFor(code),ws=shuffle(wordsFor(code,idx)),qs=[];
+ const lvl=wordsFor(code,idx);
+ const pool=lvl.length>=5?lvl:poolFor(code),ws=shuffle(lvl),qs=[];
  for(let k=0;k<ws.length;k++)qs.push(mk(ws[k],1,pool,"ترجمة"));
  const cyc=[["ترجمة عكسية",0],["استماع",0],["مفردات",1]];
  for(let k=0;k<ws.length;k++){
@@ -494,7 +496,6 @@ function quizPage(){
  <div class="qtop">
   <div class="qmeta"><span>سؤال ${qi} من ${qs.length}</span><span class="timer" id="tm">${S.tsec}s</span></div>
   <div class="qbar"><i style="width:${pct}%"></i></div>
-  <div class="timerbar"><i id="tmb"></i></div>
  </div>
  <div class="card qcard">
   <div class="qtags"><span class="tag">${q.kind}</span><span class="tag">${(lesson.code||"").toUpperCase()}</span></div>
@@ -514,8 +515,9 @@ function startTimer(){
  qTimer=setInterval(()=>{
   qLeft=Math.max(0,(end-Date.now())/1000);
   const tm=$("tm"),b=$("tmb");if(!tm)return;
-  tm.textContent=Math.ceil(qLeft)+"s";b.style.width=(qLeft/S.tsec*100)+"%";
-  const low=qLeft<=5;tm.classList.toggle("low",low);b.classList.toggle("low",low);
+  tm.textContent=Math.ceil(qLeft)+"s";
+  if(b){b.style.width=(qLeft/S.tsec*100)+"%";b.classList.toggle("low",qLeft<=5)}
+  const low=qLeft<=5;tm.classList.toggle("low",low);
   if(qLeft<=0){clearInterval(qTimer);qTimer=null;timeout()}
  },100);
 }
