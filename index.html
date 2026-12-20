@@ -73,6 +73,46 @@ input[type=range]{flex:1}
 .acode-msg.err{color:#ff7a7a}
 .acode-msg.ok{color:#5ad19b}
 
+
+/* ===== pro UI additions ===== */
+.qtop{margin:6px 0 12px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.qbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.qbar>i{display:block;height:100%;background:linear-gradient(90deg,#7c6cf6,#a78bfa);border-radius:99px;transition:width .35s ease}
+.qcard{animation:qin .28s ease both}
+@keyframes qin{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.qtags{display:flex;gap:8px;margin-bottom:10px}
+.spkbtn{display:inline-flex;align-items:center;gap:8px;background:rgba(124,108,246,.16);color:#cfc7ff;border:1px solid rgba(124,108,246,.35);border-radius:14px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;margin:4px 0 10px}
+.spkbtn:active{transform:scale(.97)}
+.sayword{font-size:22px;font-weight:800;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);color:var(--fg);border-radius:16px;padding:14px 16px;font-size:16px;font-family:inherit;cursor:pointer;transition:transform .12s ease,background .2s,border-color .2s}
+.opt:active{transform:scale(.985)}
+.opt .k{flex:0 0 28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);font-size:13px;font-weight:800;color:var(--mut)}
+.opt .t{flex:1}
+.opt.right{background:rgba(90,209,155,.16);border-color:rgba(90,209,155,.6)}
+.opt.right .k{background:#5ad19b;color:#08130e}
+.opt.wrong{background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.55)}
+.opt.wrong .k{background:#ff6b6b;color:#1b0707}
+.opt.locked{pointer-events:none}
+.fb{margin-top:12px;font-size:14px;font-weight:700;min-height:20px;opacity:0;transition:opacity .2s}
+.fb.ok,.fb.bad,.fb.miss{opacity:1;animation:pop .22s ease both}
+.fb.ok{color:#5ad19b}.fb.bad{color:#ff8b8b}.fb.miss{color:#ffc75f}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.result{text-align:center;padding:26px 18px}
+.ring{position:relative;width:132px;height:132px;margin:4px auto 14px}
+.ring svg{width:132px;height:132px;transform:rotate(-90deg)}
+.ring .bgc{fill:none;stroke:rgba(255,255,255,.09);stroke-width:10}
+.ring .fgc{fill:none;stroke:#7c6cf6;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringtxt b{font-size:28px;line-height:1}
+.ringtxt span{font-size:12px;color:var(--mut);margin-top:4px}
+.rmut{color:var(--mut);font-size:14px;margin:6px 0 14px}
+.rstats{display:flex;gap:10px;justify-content:center;margin:6px 0 12px}
+.rstats>div{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 6px}
+.rstats b{display:block;font-size:18px}
+.rstats span{font-size:11px;color:var(--mut)}
+.rnote{font-size:13px;color:var(--mut);margin:6px 0}
 </style>
 </head>
 <body>
@@ -127,18 +167,8 @@ const L=[
 ["ما معنى 'taken aback'؟",["مستغرب","مندهش ومذهول","غاضب"],1],
 ["ما معنى 'a moot point'؟",["نقطة مهمة","نقطة غير مهمة","نقطة ملونة"],1]]];
 
-const VOCAB={
-en:[["Good night","تصبح على خير"],["How are you?","كيف حالك؟"],["See you later","أراك لاحقًا"],["It works for me","يناسبني"],["Although it rained","رغم أنه أمطر"],["In other words","بعبارة أخرى"],["To be honest","بصراحة"],["A piece of advice","نصيحة"],["Nonetheless","مع ذلك"],["It goes without saying","من البديهي"]],
-fr:[["Bonsoir","مساء الخير"],["Comment ça va ?","كيف حالك؟"],["À plus tard","أراك لاحقًا"],["Ça me va","يناسبني"],["Bien qu'il ait plu","رغم أنه أمطر"],["Autrement dit","بعبارة أخرى"],["Pour être honnête","بصراحة"],["Un conseil","نصيحة"],["Néanmoins","مع ذلك"],["Cela va sans dire","من البديهي"]],
-es:[["Buenas noches","تصبح على خير"],["¿Cómo estás?","كيف حالك؟"],["Hasta luego","أراك لاحقًا"],["Me parece bien","يناسبني"],["Aunque llovió","رغم أنه أمطر"],["En otras palabras","بعبارة أخرى"],["Para ser honesto","بصراحة"],["Un consejo","نصيحة"],["No obstante","مع ذلك"],["Por supuesto","بالطبع"]],
-de:[["Gute Nacht","تصبح على خير"],["Wie geht es dir?","كيف حالك؟"],["Bis später","أراك لاحقًا"],["Das passt mir","يناسبني"],["Obwohl es regnete","رغم أنه أمطر"],["Mit anderen Worten","بعبارة أخرى"],["Ehrlich gesagt","بصراحة"],["Ein Rat","نصيحة"],["Dennoch","مع ذلك"],["Selbstverständlich","بالطبع"]],
-it:[["Buonanotte","تصبح على خير"],["Come stai?","كيف حالك؟"],["A dopo","أراك لاحقًا"],["Per me va bene","يناسبني"],["Sebbene piovesse","رغم أنه أمطر"],["In altre parole","بعبارة أخرى"],["Per essere onesto","بصراحة"],["Un consiglio","نصيحة"],["Tuttavia","مع ذلك"],["Certamente","بالطبع"]],
-pt:[["Boa noite","تصبح على خير"],["Como vai?","كيف حالك؟"],["Até logo","أراك لاحقًا"],["Para mim está bom","يناسبني"],["Embora chovesse","رغم أنه أمطر"],["Em outras palavras","بعبارة أخرى"],["Para ser honesto","بصراحة"],["Um conselho","نصيحة"],["No entanto","مع ذلك"],["Naturalmente","بالطبع"]],
-ru:[["Доброй ночи","تصبح على خير"],["Как дела?","كيف حالك؟"],["Увидимся позже","أراك لاحقًا"],["Мне подходит","يناسبني"],["Хотя шёл дождь","رغم أنه أمطر"],["Другими словами","بعبارة أخرى"],["Если честно","بصراحة"],["Совет","نصيحة"],["Тем не менее","مع ذلك"],["Разумеется","بالطبع"]],
-tr:[["İyi geceler","تصبح على خير"],["Nasılsın?","كيف حالك؟"],["Sonra görüşürüz","أراك لاحقًا"],["Benim için uygun","يناسبني"],["Yağmur yağmasına rağmen","رغم أنه أمطر"],["Diğer bir deyişle","بعبارة أخرى"],["Dürüst olmak gerekirse","بصراحة"],["Bir tavsiye","نصيحة"],["Buna rağmen","مع ذلك"],["Tabii ki","بالطبع"]],
-ar:[["تصبح على خير","ليلة سعيدة"],["كيف حالك؟","كيف حالك؟"],["أراك لاحقًا","أراك لاحقًا"],["يناسبني","يناسبني"],["رغم أنه أمطر","رغم أنه أمطر"],["بعبارة أخرى","بعبارة أخرى"],["بصراحة","بصراحة"],["نصيحة","نصيحة"],["مع ذلك","مع ذلك"],["بالطبع","بالطبع"]],
-ja:[["おやすみなさい","تصبح على خير"],["お元気ですか？","كيف حالك؟"],["また後で","أراك لاحقًا"],["大丈夫です","يناسبني"],["雨が降っていたが","رغم أنه أمطر"],["言い換えれば","بعبارة أخرى"],["正直に言うと","بصراحة"],["アドバイス","نصيحة"],["それにもかかわらず","مع ذلك"],["もちろん","بالطبع"]]};
-
+const LEVELS=["A2", "B1", "B2", "C1", "C2"];
+const WORDS={"en": {"A2": [["Hello", "مرحبًا"], ["Good morning", "صباح الخير"], ["Thank you", "شكرًا"], ["Goodbye", "مع السلامة"], ["Please", "من فضلك"], ["Sorry", "آسف"], ["Water", "ماء"], ["Friend", "صديق"], ["Today", "اليوم"], ["House", "منزل"]], "B1": [["How much is it?", "بكم هذا؟"], ["I would like a coffee", "أريد قهوة"], ["Where is the station?", "أين المحطة؟"], ["I don't understand", "لا أفهم"], ["See you tomorrow", "أراك غدًا"], ["Ticket", "تذكرة"], ["Airport", "مطار"], ["Doctor", "طبيب"], ["Expensive", "غالي"], ["Early", "مبكر"]], "B2": [["However", "مع ذلك"], ["Therefore", "لذلك"], ["In addition", "بالإضافة إلى ذلك"], ["Although", "رغم أن"], ["Environment", "البيئة"], ["Achievement", "إنجاز"], ["To improve", "يحسّن"], ["Reliable", "موثوق"], ["Opportunity", "فرصة"], ["Requirement", "متطلب"]], "C1": [["Break the ice", "كسر الجمود"], ["Piece of cake", "شغلة سهلة"], ["Under the weather", "متوعك"], ["On the fence", "متردد"], ["Pull someone's leg", "يمازح أحدًا"], ["Cut corners", "يختصر الجودة"], ["Bring up", "يطرح موضوعًا"], ["Turn down", "يرفض"], ["Come across", "يبدو أو يصادف"], ["Get the hang of", "يتقن"]], "C2": [["Taken aback", "مندهش"], ["A moot point", "نقطة غير حاسمة"], ["Far-reaching implications", "آثار بعيدة المدى"], ["Play it by ear", "يمشي مع الموقف"], ["Have a knack for", "لديه موهبة في"], ["Call it a day", "ينهي العمل لليوم"], ["Bite the bullet", "يتحمل الأمر الصعب"], ["In hindsight", "بنظرة الماضي"], ["At the expense of", "على حساب"], ["Draw a line under", "يطوي صفحة"]]}, "fr": {"A2": [["Bonjour", "مرحبًا"], ["Bonsoir", "مساء الخير"], ["Merci", "شكرًا"], ["Au revoir", "مع السلامة"], ["S'il vous plaît", "من فضلك"], ["Pardon", "آسف"], ["Eau", "ماء"], ["Ami", "صديق"], ["Aujourd'hui", "اليوم"], ["Maison", "منزل"]], "B1": [["Combien ça coûte ?", "بكم هذا؟"], ["Je voudrais un café", "أريد قهوة"], ["Où est la gare ?", "أين المحطة؟"], ["Je ne comprends pas", "لا أفهم"], ["À demain", "أراك غدًا"], ["Billet", "تذكرة"], ["Aéroport", "مطار"], ["Médecin", "طبيب"], ["Cher", "غالي"], ["Tôt", "مبكر"]], "B2": [["Cependant", "مع ذلك"], ["Donc", "لذلك"], ["En outre", "بالإضافة إلى ذلك"], ["Bien que", "رغم أن"], ["Environnement", "البيئة"], ["Réussite", "إنجاز"], ["Améliorer", "يحسّن"], ["Fiable", "موثوق"], ["Occasion", "فرصة"], ["Exigence", "متطلب"]], "C1": [["Briser la glace", "كسر الجمود"], ["C'est du gâteau", "شغلة سهلة"], ["Être malade", "متوعك"], ["Hésitant", "متردد"], ["Faire marcher quelqu'un", "يمازح أحدًا"], ["Bâcler le travail", "يختصر الجودة"], ["Soulever un sujet", "يطرح موضوعًا"], ["Refuser", "يرفض"], ["Tomber sur", "يصادف"], ["Maîtriser", "يتقن"]], "C2": [["Déstabilisé", "مندهش"], ["Point discutable", "نقطة غير حاسمة"], ["Conséquences profondes", "آثار بعيدة المدى"], ["Improviser", "يمشي مع الموقف"], ["Avoir du talent pour", "لديه موهبة في"], ["S'arrêter là pour aujourd'hui", "ينهي العمل لليوم"], ["Serrer les dents", "يتحمل الأمر الصعب"], ["Avec le recul", "بنظرة الماضي"], ["Aux dépens de", "على حساب"], ["Tourner la page", "يطوي صفحة"]]}, "es": {"A2": [["Hola", "مرحبًا"], ["Buenos días", "صباح الخير"], ["Gracias", "شكرًا"], ["Adiós", "مع السلامة"], ["Por favor", "من فضلك"], ["Perdón", "آسف"], ["Agua", "ماء"], ["Amigo", "صديق"], ["Hoy", "اليوم"], ["Casa", "منزل"]], "B1": [["¿Cuánto cuesta?", "بكم هذا؟"], ["Quisiera un café", "أريد قهوة"], ["¿Dónde está la estación?", "أين المحطة؟"], ["No entiendo", "لا أفهم"], ["Hasta mañana", "أراك غدًا"], ["Billete", "تذكرة"], ["Aeropuerto", "مطار"], ["Médico", "طبيب"], ["Caro", "غالي"], ["Temprano", "مبكر"]], "B2": [["Sin embargo", "مع ذلك"], ["Por lo tanto", "لذلك"], ["Además", "بالإضافة إلى ذلك"], ["Aunque", "رغم أن"], ["Medio ambiente", "البيئة"], ["Logro", "إنجاز"], ["Mejorar", "يحسّن"], ["Fiable", "موثوق"], ["Oportunidad", "فرصة"], ["Requisito", "متطلب"]], "C1": [["Romper el hielo", "كسر الجمود"], ["Es pan comido", "شغلة سهلة"], ["Estar indispuesto", "متوعك"], ["Indeciso", "متردد"], ["Tomar el pelo", "يمازح أحدًا"], ["Hacer las cosas a medias", "يختصر الجودة"], ["Sacar un tema", "يطرح موضوعًا"], ["Rechazar", "يرفض"], ["Encontrarse con", "يصادف"], ["Dominar", "يتقن"]], "C2": [["Desconcertado", "مندهش"], ["Punto discutible", "نقطة غير حاسمة"], ["Consecuencias de largo alcance", "آثار بعيدة المدى"], ["Improvisar", "يمشي مع الموقف"], ["Tener facilidad para", "لديه موهبة في"], ["Dejarlo por hoy", "ينهي العمل لليوم"], ["Aguantar el tirón", "يتحمل الأمر الصعب"], ["En retrospectiva", "بنظرة الماضي"], ["A costa de", "على حساب"], ["Pasar página", "يطوي صفحة"]]}, "de": {"A2": [["Hallo", "مرحبًا"], ["Guten Morgen", "صباح الخير"], ["Danke", "شكرًا"], ["Auf Wiedersehen", "مع السلامة"], ["Bitte", "من فضلك"], ["Entschuldigung", "آسف"], ["Wasser", "ماء"], ["Freund", "صديق"], ["Heute", "اليوم"], ["Haus", "منزل"]], "B1": [["Wie viel kostet das?", "بكم هذا؟"], ["Ich möchte einen Kaffee", "أريد قهوة"], ["Wo ist der Bahnhof?", "أين المحطة؟"], ["Ich verstehe nicht", "لا أفهم"], ["Bis morgen", "أراك غدًا"], ["Fahrkarte", "تذكرة"], ["Flughafen", "مطار"], ["Arzt", "طبيب"], ["Teuer", "غالي"], ["Früh", "مبكر"]], "B2": [["Jedoch", "مع ذلك"], ["Deshalb", "لذلك"], ["Darüber hinaus", "بالإضافة إلى ذلك"], ["Obwohl", "رغم أن"], ["Umwelt", "البيئة"], ["Leistung", "إنجاز"], ["Verbessern", "يحسّن"], ["Zuverlässig", "موثوق"], ["Gelegenheit", "فرصة"], ["Voraussetzung", "متطلب"]], "C1": [["Das Eis brechen", "كسر الجمود"], ["Ein Kinderspiel", "شغلة سهلة"], ["Sich unwohl fühlen", "متوعك"], ["Unentschlossen", "متردد"], ["Jemanden aufziehen", "يمازح أحدًا"], ["Schludern", "يختصر الجودة"], ["Ein Thema ansprechen", "يطرح موضوعًا"], ["Ablehnen", "يرفض"], ["Stoßen auf", "يصادف"], ["Beherrschen", "يتقن"]], "C2": [["Überrumpelt", "مندهش"], ["Ein strittiger Punkt", "نقطة غير حاسمة"], ["Weitreichende Folgen", "آثار بعيدة المدى"], ["Spontan entscheiden", "يمشي مع الموقف"], ["Ein Händchen haben für", "لديه موهبة في"], ["Feierabend machen", "ينهي العمل لليوم"], ["In den sauren Apfel beißen", "يتحمل الأمر الصعب"], ["Im Rückblick", "بنظرة الماضي"], ["Auf Kosten von", "على حساب"], ["Einen Schlussstrich ziehen", "يطوي صفحة"]]}, "it": {"A2": [["Ciao", "مرحبًا"], ["Buongiorno", "صباح الخير"], ["Grazie", "شكرًا"], ["Arrivederci", "مع السلامة"], ["Per favore", "من فضلك"], ["Scusa", "آسف"], ["Acqua", "ماء"], ["Amico", "صديق"], ["Oggi", "اليوم"], ["Casa", "منزل"]], "B1": [["Quanto costa?", "بكم هذا؟"], ["Vorrei un caffè", "أريد قهوة"], ["Dov'è la stazione?", "أين المحطة؟"], ["Non capisco", "لا أفهم"], ["A domani", "أراك غدًا"], ["Biglietto", "تذكرة"], ["Aeroporto", "مطار"], ["Medico", "طبيب"], ["Caro", "غالي"], ["Presto", "مبكر"]], "B2": [["Tuttavia", "مع ذلك"], ["Perciò", "لذلك"], ["Inoltre", "بالإضافة إلى ذلك"], ["Sebbene", "رغم أن"], ["Ambiente", "البيئة"], ["Risultato raggiunto", "إنجاز"], ["Migliorare", "يحسّن"], ["Affidabile", "موثوق"], ["Occasione", "فرصة"], ["Requisito", "متطلب"]], "C1": [["Rompere il ghiaccio", "كسر الجمود"], ["È una passeggiata", "شغلة سهلة"], ["Sentirsi giù", "متوعك"], ["Indeciso", "متردد"], ["Prendere in giro", "يمازح أحدًا"], ["Fare le cose di fretta", "يختصر الجودة"], ["Tirare fuori un argomento", "يطرح موضوعًا"], ["Rifiutare", "يرفض"], ["Imbattersi in", "يصادف"], ["Padroneggiare", "يتقن"]], "C2": [["Sconcertato", "مندهش"], ["Punto discutibile", "نقطة غير حاسمة"], ["Conseguenze di vasta portata", "آثار بعيدة المدى"], ["Andare a orecchio", "يمشي مع الموقف"], ["Avere il dono di", "لديه موهبة في"], ["Chiudere qui per oggi", "ينهي العمل لليوم"], ["Stringere i denti", "يتحمل الأمر الصعب"], ["Col senno di poi", "بنظرة الماضي"], ["A spese di", "على حساب"], ["Voltare pagina", "يطوي صفحة"]]}, "pt": {"A2": [["Olá", "مرحبًا"], ["Bom dia", "صباح الخير"], ["Obrigado", "شكرًا"], ["Adeus", "مع السلامة"], ["Por favor", "من فضلك"], ["Desculpe", "آسف"], ["Água", "ماء"], ["Amigo", "صديق"], ["Hoje", "اليوم"], ["Casa", "منزل"]], "B1": [["Quanto custa?", "بكم هذا؟"], ["Eu queria um café", "أريد قهوة"], ["Onde é a estação?", "أين المحطة؟"], ["Não entendo", "لا أفهم"], ["Até amanhã", "أراك غدًا"], ["Bilhete", "تذكرة"], ["Aeroporto", "مطار"], ["Médico", "طبيب"], ["Caro", "غالي"], ["Cedo", "مبكر"]], "B2": [["No entanto", "مع ذلك"], ["Portanto", "لذلك"], ["Além disso", "بالإضافة إلى ذلك"], ["Embora", "رغم أن"], ["Meio ambiente", "البيئة"], ["Conquista", "إنجاز"], ["Melhorar", "يحسّن"], ["Confiável", "موثوق"], ["Oportunidade", "فرصة"], ["Requisito", "متطلب"]], "C1": [["Quebrar o gelo", "كسر الجمود"], ["É moleza", "شغلة سهلة"], ["Sentir-se mal", "متوعك"], ["Indeciso", "متردد"], ["Zoar alguém", "يمازح أحدًا"], ["Fazer nas coxas", "يختصر الجودة"], ["Trazer um assunto", "يطرح موضوعًا"], ["Recusar", "يرفض"], ["Deparar-se com", "يصادف"], ["Dominar", "يتقن"]], "C2": [["Desconcertado", "مندهش"], ["Ponto discutível", "نقطة غير حاسمة"], ["Consequências de longo alcance", "آثار بعيدة المدى"], ["Improvisar", "يمشي مع الموقف"], ["Ter jeito para", "لديه موهبة في"], ["Encerrar por hoje", "ينهي العمل لليوم"], ["Engolir o sapo", "يتحمل الأمر الصعب"], ["Em retrospectiva", "بنظرة الماضي"], ["À custa de", "على حساب"], ["Virar a página", "يطوي صفحة"]]}, "ru": {"A2": [["Привет", "مرحبًا"], ["Доброе утро", "صباح الخير"], ["Спасибо", "شكرًا"], ["До свидания", "مع السلامة"], ["Пожалуйста", "من فضلك"], ["Извините", "آسف"], ["Вода", "ماء"], ["Друг", "صديق"], ["Сегодня", "اليوم"], ["Дом", "منزل"]], "B1": [["Сколько это стоит?", "بكم هذا؟"], ["Я хочу кофе", "أريد قهوة"], ["Где вокзал?", "أين المحطة؟"], ["Я не понимаю", "لا أفهم"], ["До завтра", "أراك غدًا"], ["Билет", "تذكرة"], ["Аэропорт", "مطار"], ["Врач", "طبيب"], ["Дорого", "غالي"], ["Рано", "مبكر"]], "B2": [["Однако", "مع ذلك"], ["Поэтому", "لذلك"], ["Кроме того", "بالإضافة إلى ذلك"], ["Хотя", "رغم أن"], ["Окружающая среда", "البيئة"], ["Достижение", "إنجاز"], ["Улучшать", "يحسّن"], ["Надёжный", "موثوق"], ["Возможность", "فرصة"], ["Требование", "متطلب"]], "C1": [["Сломать лёд", "كسر الجمود"], ["Проще простого", "شغلة سهلة"], ["Неважно себя чувствовать", "متوعك"], ["Нерешительный", "متردد"], ["Разыгрывать кого-то", "يمازح أحدًا"], ["Халтурить", "يختصر الجودة"], ["Поднять тему", "يطرح موضوعًا"], ["Отказаться", "يرفض"], ["Наткнуться на", "يصادف"], ["Освоить", "يتقن"]], "C2": [["Озадаченный", "مندهش"], ["Спорный вопрос", "نقطة غير حاسمة"], ["Далеко идущие последствия", "آثار بعيدة المدى"], ["Действовать по обстоятельствам", "يمشي مع الموقف"], ["Иметь склонность к", "لديه موهبة في"], ["Закончить на сегодня", "ينهي العمل لليوم"], ["Стиснуть зубы", "يتحمل الأمر الصعب"], ["Оглядываясь назад", "بنظرة الماضي"], ["За счёт", "على حساب"], ["Подвести черту", "يطوي صفحة"]]}, "tr": {"A2": [["Merhaba", "مرحبًا"], ["Günaydın", "صباح الخير"], ["Teşekkürler", "شكرًا"], ["Hoşça kal", "مع السلامة"], ["Lütfen", "من فضلك"], ["Özür dilerim", "آسف"], ["Su", "ماء"], ["Arkadaş", "صديق"], ["Bugün", "اليوم"], ["Ev", "منزل"]], "B1": [["Bu ne kadar?", "بكم هذا؟"], ["Bir kahve istiyorum", "أريد قهوة"], ["İstasyon nerede?", "أين المحطة؟"], ["Anlamıyorum", "لا أفهم"], ["Yarın görüşürüz", "أراك غدًا"], ["Bilet", "تذكرة"], ["Havalimanı", "مطار"], ["Doktor", "طبيب"], ["Pahalı", "غالي"], ["Erken", "مبكر"]], "B2": [["Ancak", "مع ذلك"], ["Bu yüzden", "لذلك"], ["Ayrıca", "بالإضافة إلى ذلك"], ["Rağmen", "رغم أن"], ["Çevre", "البيئة"], ["Başarı", "إنجاز"], ["Geliştirmek", "يحسّن"], ["Güvenilir", "موثوق"], ["Fırsat", "فرصة"], ["Gereklilik", "متطلب"]], "C1": [["Buzları eritmek", "كسر الجمود"], ["Çocuk oyuncağı", "شغلة سهلة"], ["Kendini kötü hissetmek", "متوعك"], ["Kararsız", "متردد"], ["Biriyle dalga geçmek", "يمازح أحدًا"], ["İşi savsaklamak", "يختصر الجودة"], ["Bir konu açmak", "يطرح موضوعًا"], ["Reddetmek", "يرفض"], ["Rastlamak", "يصادف"], ["Ustalaşmak", "يتقن"]], "C2": [["Şaşkına dönmek", "مندهش"], ["Tartışmalı nokta", "نقطة غير حاسمة"], ["Geniş kapsamlı sonuçlar", "آثار بعيدة المدى"], ["Duruma göre hareket etmek", "يمشي مع الموقف"], ["Yetenekli olmak", "لديه موهبة في"], ["Bugünlük bitirmek", "ينهي العمل لليوم"], ["Dişini sıkmak", "يتحمل الأمر الصعب"], ["Geriye dönüp bakınca", "بنظرة الماضي"], ["Pahasına", "على حساب"], ["Bir sayfa kapatmak", "يطوي صفحة"]]}, "ar": {"A2": [["مرحبًا", "تحية عند اللقاء"], ["صباح الخير", "تحية الصباح"], ["شكرًا", "كلمة شكر"], ["مع السلامة", "تحية عند الوداع"], ["من فضلك", "طلب مهذب"], ["آسف", "اعتذار"], ["ماء", "سائل للشرب"], ["صديق", "شخص مقرب"], ["اليوم", "هذا النهار"], ["منزل", "مكان السكن"]], "B1": [["بكم هذا؟", "سؤال عن السعر"], ["أريد قهوة", "طلب مشروب"], ["أين المحطة؟", "سؤال عن مكان"], ["لا أفهم", "عدم الفهم"], ["أراك غدًا", "وداع مؤقت"], ["تذكرة", "ورقة سفر"], ["مطار", "مكان الطيران"], ["طبيب", "معالج المرضى"], ["غالي", "مرتفع السعر"], ["مبكر", "قبل الوقت"]], "B2": [["مع ذلك", "ربط استدراكي"], ["لذلك", "ربط سببي"], ["بالإضافة إلى ذلك", "ربط إضافي"], ["رغم أن", "استدراك بالتنازل"], ["البيئة", "المحيط الطبيعي"], ["إنجاز", "تحقيق هدف"], ["يحسّن", "يجعل أفضل"], ["موثوق", "يمكن الاعتماد عليه"], ["فرصة", "ظرف مناسب"], ["متطلب", "شرط مطلوب"]], "C1": [["كسر الجمود", "بدء حديث"], ["شغلة سهلة", "أمر بسيط"], ["متوعك", "مريض قليلًا"], ["متردد", "غير حاسم"], ["يمازح أحدًا", "يضحك معه"], ["يختصر الجودة", "يعمل بسرعة رديئة"], ["يطرح موضوعًا", "يبدأ نقاشًا"], ["يرفض", "يقول لا"], ["يصادف", "يلتقي بالمصادفة"], ["يتقن", "يجيد تمامًا"]], "C2": [["مندهش", "متفاجئ بشدة"], ["نقطة غير حاسمة", "أمر لا يفرق"], ["آثار بعيدة المدى", "نتائج واسعة"], ["يمشي مع الموقف", "يتصرف حسب الظروف"], ["لديه موهبة في", "بارع في"], ["ينهي العمل لليوم", "يتوقف الآن"], ["يتحمل الأمر الصعب", "يصبر على الشدة"], ["بنظرة الماضي", "عند التأمل لاحقًا"], ["على حساب", "بضرر من"], ["يطوي صفحة", "ينهي موضوعًا"]]}, "ja": {"A2": [["こんにちは", "مرحبًا"], ["おはよう", "صباح الخير"], ["ありがとう", "شكرًا"], ["さようなら", "مع السلامة"], ["お願いします", "من فضلك"], ["すみません", "آسف"], ["水", "ماء"], ["友達", "صديق"], ["今日", "اليوم"], ["家", "منزل"]], "B1": [["いくらですか", "بكم هذا؟"], ["コーヒーをください", "أريد قهوة"], ["駅はどこですか", "أين المحطة؟"], ["わかりません", "لا أفهم"], ["また明日", "أراك غدًا"], ["切符", "تذكرة"], ["空港", "مطار"], ["医者", "طبيب"], ["高い", "غالي"], ["早い", "مبكر"]], "B2": [["しかし", "مع ذلك"], ["だから", "لذلك"], ["さらに", "بالإضافة إلى ذلك"], ["にもかかわらず", "رغم أن"], ["環境", "البيئة"], ["達成", "إنجاز"], ["改善する", "يحسّن"], ["信頼できる", "موثوق"], ["機会", "فرصة"], ["要件", "متطلب"]], "C1": [["場を和ませる", "كسر الجمود"], ["朝飯前", "شغلة سهلة"], ["体調がすぐれない", "متوعك"], ["迷っている", "متردد"], ["からかう", "يمازح أحدًا"], ["手を抜く", "يختصر الجودة"], ["話題を出す", "يطرح موضوعًا"], ["断る", "يرفض"], ["出くわす", "يصادف"], ["使いこなす", "يتقن"]], "C2": [["面食らう", "مندهش"], ["議論の余地がある点", "نقطة غير حاسمة"], ["広範な影響", "آثار بعيدة المدى"], ["臨機応変に対応する", "يمشي مع الموقف"], ["才能がある", "لديه موهبة في"], ["今日はここまでにする", "ينهي العمل لليوم"], ["歯を食いしばる", "يتحمل الأمر الصعب"], ["振り返ると", "بنظرة الماضي"], ["犠牲にして", "على حساب"], ["けりをつける", "يطوي صفحة"]]}};
 const GRAM={en:["Present Simple + adjective","Present Simple for routines"],fr:["Présent simple, verbes en -er","Pronominal verbs"],es:["Presente simple, -ar/-er/-ir","Ser vs estar"],de:["Präsens, Verb am Satzende","Wechselpräpositionen"],it:["Presente semplice","Indicativo vs congiuntivo"],pt:["Presente","Verbo ser vs estar"],ru:["Настоящее время","Вид глагола"],tr:["Geniş zaman","-de/-da ekleri"],ar:["المضارع البسيط","الفاعل والمفعول به"],ja:["です・ます形","敬語レベル"]};
 
 const TITLES={A2:["Basics","Bases","Básico","Grundlagen","Base","Básico","Основы","Temel","أساسيات","基礎"],
@@ -253,25 +283,30 @@ function esc(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
 
 /* ============ QUESTIONS ============ */
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}
-function wordsFor(code,i){return code==="en"?L[i][3]:VOCAB[code]}
-function poolFor(code){return code==="en"?L.flatMap(l=>l[3]).concat(VOCAB.en):VOCAB[code]}
+function wordsFor(code,i){const w=WORDS[code]||WORDS.en;return w[LEVELS[i]]||w.A2}
+function poolFor(code){const w=WORDS[code]||WORDS.en;let a=[];LEVELS.forEach(k=>{a=a.concat(w[k]||[])});return a}
 function mk(w,dir,pool,kind){
  const a=dir?1:0,b=dir?0:1;
  const dis=shuffle(pool.filter(v=>v[a]!==w[a]&&v[b]!==w[b]).map(v=>v[b]));
- const uniq=[];dis.forEach(d=>{if(uniq.indexOf(d)<0&&d!==w[b])uniq.push(d)});
+ const uniq=[];dis.forEach(x=>{if(uniq.indexOf(x)<0&&x!==w[b])uniq.push(x)});
  const opts=shuffle([w[b]].concat(uniq.slice(0,2)));
  return{q:dir?"كيف تقول «"+w[1]+"»؟":"ما معنى «"+w[0]+"»؟",opts:opts,ok:opts.indexOf(w[b]),kind:kind,say:dir?null:w[0]};
 }
 function buildQs(code,idx){
- const lv=L[idx],pool=poolFor(code),ws=shuffle(wordsFor(code,idx)),qs=[];
- if(code==="en"){qs.push({q:lv[6][0],opts:lv[6][1],ok:lv[6][2],kind:"قاعدة"});qs.push({q:lv[7][0],opts:lv[7][1],ok:lv[7][2],kind:"قاعدة"})}
- const kinds=[[0,"ترجمة"],[1,"ترجمة عكسية"],[0,"استماع"],[1,"مفردات"],[0,"ترجمة"]];
- for(let k=0;qs.length<5&&k<kinds.length;k++){
-  const w=ws[k%ws.length],q=mk(w,kinds[k][0],pool,kinds[k][1]);
-  if(kinds[k][1]==="استماع"){q.q="استمع واختر المعنى";q.hide=true}
+ const pool=poolFor(code),ws=shuffle(wordsFor(code,idx)),qs=[];
+ for(let k=0;k<ws.length;k++)qs.push(mk(ws[k],1,pool,"ترجمة"));
+ const cyc=[["ترجمة عكسية",0],["استماع",0],["مفردات",1]];
+ for(let k=0;k<ws.length;k++){
+  const w=ws[(k+3)%ws.length],c=cyc[k%3];
+  const q=mk(w,c[1],pool,c[0]);
+  if(c[0]==="استماع"){q.q="استمع واختر المعنى";q.hide=true}
   qs.push(q);
  }
- return qs;
+ if(code==="en"){const lv=L[idx];
+  qs[0]={q:lv[6][0],opts:lv[6][1],ok:lv[6][2],kind:"قاعدة"};
+  qs[1]={q:lv[7][0],opts:lv[7][1],ok:lv[7][2],kind:"قاعدة"};
+ }
+ return shuffle(qs).slice(0,20);
 }
 
 /* ============ UI ============ */
@@ -410,7 +445,7 @@ function langPage(){
  <button class="back" onclick="goHome()">→ رجوع</button>
  <div class="card">
   <h2 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${l.em}</span> ${l.name} <small style="color:var(--mut);font-size:13px">${l.ar}</small></h2>
-  <div style="margin-top:10px"><button class="btn ghost" style="margin:0;width:auto" onclick="speak('${esc(VOCAB[cur][1][0])}','${cur}')">🔊 استمع لنموذج النطق</button></div>
+  <div style="margin-top:10px"><button class="btn ghost" style="margin:0;width:auto" onclick="speak('${esc(wordsFor(cur,0)[0][0])}','${cur}')">🔊 استمع لنموذج النطق</button></div>
  </div>
  ${L.map((lv,i)=>{
   const u=unlocked(cur,i);
@@ -454,14 +489,21 @@ function quizPage(){
  const qs=lesson.qs;
  if(qi>qs.length){finish();return}
  const q=qs[qi-1];
+ const pct=Math.round((qi-1)/qs.length*100);
  app.innerHTML=`
- <div class="card">
-  <div class="qz"><span>سؤال ${qi} من ${qs.length}</span><span class="timer" id="tm">${S.tsec}s</span></div>
+ <div class="qtop">
+  <div class="qmeta"><span>سؤال ${qi} من ${qs.length}</span><span class="timer" id="tm">${S.tsec}s</span></div>
+  <div class="qbar"><i style="width:${pct}%"></i></div>
   <div class="timerbar"><i id="tmb"></i></div>
-  <div style="margin-top:12px"><span class="tag">${q.kind}</span><span class="tag">${lesson.code.toUpperCase()}</span></div>
+ </div>
+ <div class="card qcard">
+  <div class="qtags"><span class="tag">${q.kind}</span><span class="tag">${(lesson.code||"").toUpperCase()}</span></div>
   <div class="q">${q.q}</div>
-  ${q.say?`<button class="btn ghost" style="width:auto;margin:0 0 12px" onclick="speak('${esc(q.say)}','${lesson.code}')">🔊 استمع</button>${q.hide?"":`<div style="font-size:20px;margin-bottom:8px">${q.say}</div>`}`:""}
-  ${q.opts.map((o,i)=>`<div class="opt" onclick="pick(${i})">${o}</div>`).join("")}
+  ${q.say?`<button class="spkbtn" onclick="speak('${esc(q.say)}','${lesson.code}')">🔊 استمع</button>${q.hide?"":`<div class="sayword">${q.say}</div>`}`:""}
+  <div class="opts">
+  ${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="pick(${i})"><span class="k">${["أ","ب","ج"][i]||""}</span><span class="t">${o}</span></button>`).join("")}
+  </div>
+  <div id="fb" class="fb"></div>
   <button class="btn" id="go" disabled onclick="next()">تحقق</button>
  </div>`;
  startTimer();
@@ -480,8 +522,15 @@ function startTimer(){
 function reveal(i){
  const q=lesson.qs[qi-1],opts=document.querySelectorAll(".opt");
  for(let j=0;j<opts.length;j++){
+  opts[j].classList.add("locked");
   if(j===q.ok)opts[j].classList.add("right");
   else if(j===i)opts[j].classList.add("wrong");
+ }
+ const fb=$("fb");
+ if(fb){
+  if(i===q.ok){fb.className="fb ok";fb.innerHTML="✅ إجابة صحيحة"+(qLeft>=Math.ceil(S.tsec*0.5)?" · ⚡ سريعة":"");}
+  else if(i===-1){fb.className="fb miss";fb.innerHTML="⏱ انتهى الوقت — الإجابة الصحيحة: <b>"+q.opts[q.ok]+"</b>";}
+  else{fb.className="fb bad";fb.innerHTML="❌ غير صحيحة — الإجابة الصحيحة: <b>"+q.opts[q.ok]+"</b>";}
  }
  const g=$("go");g.disabled=false;g.textContent=qi===lesson.qs.length?"النتيجة":"التالي";
 }
@@ -502,24 +551,37 @@ function finish(){
  const n=lesson.qs.length,need=Math.ceil(n*0.6),ok=qok>=need;
  let extra="";
  if(lesson.daily){
-  if(S.daily!==today()){S.daily=today();S.xp+=50;extra="🎁 حصلت على +50 XP من التحدي اليومي"}
+  if(S.daily!==today()){S.daily=today();S.xp+=50;extra="🎁 +50 XP من التحدي اليومي"}
  }else if(ok){
   pass(lesson.code,lesson.i);S.xp+=10;addBadge("first");addBadge(L[lesson.i][0]);
-  extra="🔓 فُتح المستوى التالي • +10 XP";
+  extra="🔓 فُتح المستوى التالي · +10 XP";
  }
  if(S.streak>=3)addBadge("streak3");
  if(LANGS.every(l=>(S.progress[l.code]||0)>=5))addBadge("all");
  save();
  const good=lesson.daily||ok;
+ const pct=Math.round(qok/n*100);
+ const circ=2*Math.PI*52;
  const nextOk=!lesson.daily&&ok&&lesson.i<4;
  app.innerHTML=`
- <div class="card" style="text-align:center">
-  <div class="big">${good?"🎉":"💪"}</div>
-  <h2>${qok} / ${n}</h2>
-  <p style="color:var(--mut);margin:8px 0">${good?"أحسنت!":"تحتاج "+need+" إجابات صحيحة على الأقل للنجاح"}</p>
-  ${bonus?`<p>⚡ مكافأة السرعة: +${bonus} XP</p>`:""}
-  ${extra?`<p>${extra}</p>`:""}
-  <p style="margin-top:8px"><b>${S.xp}</b> XP</p>
+ <div class="card result">
+  <div class="ring">
+   <svg viewBox="0 0 120 120">
+    <circle class="bgc" cx="60" cy="60" r="52"></circle>
+    <circle class="fgc" cx="60" cy="60" r="52" style="stroke-dasharray:${circ.toFixed(1)};stroke-dashoffset:${(circ*(1-qok/n)).toFixed(1)}"></circle>
+   </svg>
+   <div class="ringtxt"><b>${pct}%</b><span>${qok} من ${n}</span></div>
+  </div>
+  <h2>${good?"أحسنت! 🎉":"محاولة كويسة 💪"}</h2>
+  <p class="rmut">${good?"خلصت الجلسة بنجاح.":"تحتاج "+need+" إجابات صحيحة على الأقل للنجاح."}</p>
+  <div class="rstats">
+   <div><b>${qok}</b><span>صحيح</span></div>
+   <div><b>${n-qok}</b><span>خطأ</span></div>
+   <div><b>+${qok*20+bonus}</b><span>XP الجلسة</span></div>
+  </div>
+  ${bonus?`<p class="rnote">⚡ مكافأة السرعة: +${bonus} XP</p>`:""}
+  ${extra?`<p class="rnote">${extra}</p>`:""}
+  <p class="rnote">إجمالي نقاطك: <b>${S.xp}</b> XP</p>
   ${nextOk?`<button class="btn" onclick="startLesson(${lesson.i+1})">المستوى التالي ←</button>`:""}
   ${lesson.daily?"":`<button class="btn ghost" onclick="startLesson(${lesson.i})">إعادة المحاولة</button>`}
   ${lesson.daily?"":`<button class="btn ghost" onclick="goLang()">المستويات</button>`}
