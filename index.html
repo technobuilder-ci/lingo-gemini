@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinGO — نطق Gemini</title>
+<meta name="claude:search" content="LinGO is an Arabic-language app for learning ten world languages from A2 to C2. You pick a language, study vocabulary with text-to-speech, then take a timed multiple-choice quiz and earn XP, streaks and badges. It looks like a dark, Duolingo-style learning game with a daily challenge.">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--c2:#e8eaf6;--acc:#6c5ce7;--acc2:#0a8f8a;--ok:#2ecc71;--bad:#e55;--tx:#1a1d33;--mut:#5f6488;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#1a1f35;--c2:#2b3150;--acc2:#00cec9;--bad:#ff6b6b;--tx:#eef;--mut:#9aa0c0}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#1a1f35;--c2:#2b3150;--acc2:#00cec9;--bad:#ff6b6b;--tx:#eef;--mut:#9aa0c0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,sans-serif}
+body{background:var(--bg);color:var(--tx);min-height:100vh;padding:16px}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:26px;text-align:center;margin:10px 0 4px}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px #0002}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--acc2)}
+.stat span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lang{background:var(--c2);border-radius:14px;padding:14px;cursor:pointer;transition:.15s;border:2px solid transparent}
+.lang:hover{border-color:var(--acc);transform:translateY(-2px)}
+.lang .em{font-size:26px}
+.lang b{display:block;font-size:16px;margin-top:4px}
+.lang small{color:var(--mut);font-size:11px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer;font-weight:700;width:100%;margin-top:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--c2);color:var(--tx)}
+.opt{background:var(--c2);border-radius:12px;padding:13px;margin:8px 0;cursor:pointer;border:2px solid transparent}
+.opt:hover{border-color:var(--acc)}
+.opt.right{background:var(--ok);color:#062}
+.opt.wrong{background:var(--bad);color:#fff}
+.q{font-size:18px;font-weight:700;margin:10px 0}
+.word{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--c2);border-radius:10px;margin:6px 0;gap:8px}
+.word span:nth-child(2){color:var(--mut);font-size:14px}
+.spk{background:none;border:0;color:var(--acc2);font-size:18px;cursor:pointer;padding:4px}
+.bar{height:10px;background:var(--card);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.badge{font-size:11px;background:var(--c2);border-radius:20px;padding:5px 10px;margin:4px;display:inline-block}
+.badge.on{background:var(--ok);color:#062}
+.back{background:none;border:0;color:var(--acc2);cursor:pointer;font-size:14px;margin-bottom:10px}
+.big{font-size:52px;text-align:center;margin:12px 0}
+.qz{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);align-items:center}
+.timer{font-weight:700;font-size:15px;color:var(--acc2)}
+.timer.low{color:var(--bad);animation:pulse .6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.timerbar{height:6px;background:var(--c2);border-radius:4px;overflow:hidden;margin-top:8px}
+.timerbar i{display:block;height:100%;background:var(--acc2);width:100%}
+.timerbar i.low{background:var(--bad)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.setrow label{flex:1}
+.setrow .val{width:52px;text-align:center;color:var(--acc2);font-weight:700}
+input[type=range]{flex:1}
+.tag{display:inline-block;background:var(--c2);border-radius:12px;padding:3px 10px;font-size:11px;color:var(--mut);margin-left:6px}
+
+.brand-footer{max-width:640px;margin:24px auto 8px;padding:16px 18px;background:var(--card);border:1px solid var(--c2);border-radius:16px;box-shadow:0 4px 18px #0002;text-align:center}
+.brand-footer .brand-name{font-size:17px;font-weight:800;color:var(--acc);letter-spacing:.2px}
+.brand-footer .brand-owner{margin-top:5px;font-size:13px;color:var(--mut)}
+.brand-footer .brand-contact{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.brand-footer .brand-email{color:var(--acc2);text-decoration:none;direction:ltr}
+.brand-footer .brand-whatsapp{display:inline-block;padding:9px 14px;border-radius:10px;background:var(--acc2);color:#fff;text-decoration:none;font-weight:700}
+.brand-footer .brand-whatsapp:focus-visible,.brand-footer .brand-email:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:480px){.brand-footer{padding:14px 12px}.brand-footer .brand-contact{flex-direction:column;gap:9px}}
+
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div><footer class="brand-footer" aria-label="Techno Developer">
+ <div class="brand-name">Techno Developer</div>
+ <div class="brand-owner">حقوق الملكية © أحمد عبد الفتاح</div>
+ <div class="brand-contact">
+  <a class="brand-whatsapp" href="https://wa.me/201129711399" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب لخدمات Techno Developer">واتساب للخدمات</a>
+  <a class="brand-email" href="mailto:tikno.pi.pi@gmail.com">tikno.pi.pi@gmail.com</a>
+ </div>
+</footer></div>
+<script>
+const LANGS=[
+{code:"en",name:"English",em:"🇬🇧",ar:"إنجليزي",tts:"en-US"},
+{code:"fr",name:"Français",em:"🇫🇷",ar:"فرنسي",tts:"fr-FR"},
+{code:"es",name:"Español",em:"🇪🇸",ar:"إسباني",tts:"es-ES"},
+{code:"de",name:"Deutsch",em:"🇩🇪",ar:"ألماني",tts:"de-DE"},
+{code:"it",name:"Italiano",em:"🇮🇹",ar:"إيطالي",tts:"it-IT"},
+{code:"pt",name:"Português",em:"🇵🇹",ar:"برتغالي",tts:"pt-BR"},
+{code:"ru",name:"Русский",em:"🇷🇺",ar:"روسي",tts:"ru-RU"},
+{code:"tr",name:"Türkçe",em:"🇹🇷",ar:"تركي",tts:"tr-TR"},
+{code:"ar",name:"العربية",em:"🇸🇦",ar:"عربي",tts:"ar-EG"},
+{code:"ja",name:"日本語",em:"🇯🇵",ar:"ياباني",tts:"ja-JP"}];
+
+/* [code, title, arabic title, words, tip, pattern, question1, question2] */
+const L=[
+["A2","Basic","الأساسيات",
+[["Hello","مرحبًا"],["Good morning","صباح الخير"],["Thank you","شكرًا"],["Goodbye","مع السلامة"],["Please","من فضلك"],["Sorry","آسف"]],
+"استخدم التحية حسب الوقت","Hello / Good morning / Good evening",
+["كيف تقول مرحبًا بالإنجليزية؟",["Hello","Goodbye","Thanks"],0],
+["ما معنى 'Thank you'؟",["شكرًا","آسف","مرحبًا"],0]],
+["B1","Everyday","الحديث اليومي",
+[["I would like a coffee","أريد قهوة"],["How much is it?","بكم هذا؟"],["I don't understand","لا أفهم"],["See you tomorrow","أراك غدًا"],["How are you?","كيف حالك؟"],["See you later","أراك لاحقًا"]],
+"استخدم I'd like للطلبات المهذبة","I would like + noun",
+["كيف تطلب قهوة بأدب؟",["I want coffee","I would like a coffee","Give coffee"],1],
+["ما معنى 'See you tomorrow'؟",["أراك غدًا","لا أفهم","بكم هذا؟"],0]],
+["B2","Fluency","النصوص والربط",
+[["Despite the rain, we went out","رغم المطر خرجنا"],["In addition, the price rose","بالإضافة إلى ذلك ارتفع السعر"],["I look forward to seeing you","أتطلع لرؤيتك"],["As a result, sales improved","نتيجة لذلك تحسنت المبيعات"],["However, he disagreed","لكنه اعترض"],["Therefore we stopped","لذلك توقفنا"]],
+"قارن بين Although و Despite","Despite + noun, Although + clause",
+["أكمل: ___ the rain, we went out",["Because","Despite","So"],1],
+["ما معنى 'As a result'؟",["نتيجة لذلك","بالإضافة إلى ذلك","رغم"],0]],
+["C1","Advanced","الاستخدام المتقدم",
+[["Break the ice","كسر الجمود"],["Piece of cake","شغلة سهلة"],["Better late than never","أن تأتي متأخرًا خير من ألا تأتي"],["Under the weather","متعَب نوعًا ما"],["Pull someone's leg","امزح مع أحدهم"],["On the fence","متردد"]],
+"المفردات التعبيرية في المحادثة","Idioms & phrasal verbs",
+["معنى 'piece of cake'؟",["شغلة صعبة","شغلة سهلة","كعكة"],1],
+["ما معنى 'Break the ice'؟",["كسر الجمود","كسر الكوب","تجميد"],0]],
+["C2","Mastery","التحكم الكامل",
+[["He was taken aback by the news","صدمه الخبر"],["She has a knack for solving puzzles","لديها موهبة في حل الألغاز"],["The implications are far-reaching","الآثار بعيدة المدى"],["Let's play it by ear","لنمشي مع الموقف"],["A moot point","نقطة غير مهمة"],["By and large","في العموم"]],
+"المرونة الأسلوبية والتسجيل المتقدم","Register & pragmatics",
+["ما معنى 'taken aback'؟",["مستغرب","مندهش ومذهول","غاضب"],1],
+["ما معنى 'a moot point'؟",["نقطة مهمة","نقطة غير مهمة","نقطة ملونة"],1]]];
+
+const VOCAB={
+en:[["Good night","تصبح على خير"],["How are you?","كيف حالك؟"],["See you later","أراك لاحقًا"],["It works for me","يناسبني"],["Although it rained","رغم أنه أمطر"],["In other words","بعبارة أخرى"],["To be honest","بصراحة"],["A piece of advice","نصيحة"],["Nonetheless","مع ذلك"],["It goes without saying","من البديهي"]],
+fr:[["Bonsoir","مساء الخير"],["Comment ça va ?","كيف حالك؟"],["À plus tard","أراك لاحقًا"],["Ça me va","يناسبني"],["Bien qu'il ait plu","رغم أنه أمطر"],["Autrement dit","بعبارة أخرى"],["Pour être honnête","بصراحة"],["Un conseil","نصيحة"],["Néanmoins","مع ذلك"],["Cela va sans dire","من البديهي"]],
+es:[["Buenas noches","تصبح على خير"],["¿Cómo estás?","كيف حالك؟"],["Hasta luego","أراك لاحقًا"],["Me parece bien","يناسبني"],["Aunque llovió","رغم أنه أمطر"],["En otras palabras","بعبارة أخرى"],["Para ser honesto","بصراحة"],["Un consejo","نصيحة"],["No obstante","مع ذلك"],["Por supuesto","بالطبع"]],
+de:[["Gute Nacht","تصبح على خير"],["Wie geht es dir?","كيف حالك؟"],["Bis später","أراك لاحقًا"],["Das passt mir","يناسبني"],["Obwohl es regnete","رغم أنه أمطر"],["Mit anderen Worten","بعبارة أخرى"],["Ehrlich gesagt","بصراحة"],["Ein Rat","نصيحة"],["Dennoch","مع ذلك"],["Selbstverständlich","بالطبع"]],
+it:[["Buonanotte","تصبح على خير"],["Come stai?","كيف حالك؟"],["A dopo","أراك لاحقًا"],["Per me va bene","يناسبني"],["Sebbene piovesse","رغم أنه أمطر"],["In altre parole","بعبارة أخرى"],["Per essere onesto","بصراحة"],["Un consiglio","نصيحة"],["Tuttavia","مع ذلك"],["Certamente","بالطبع"]],
+pt:[["Boa noite","تصبح على خير"],["Como vai?","كيف حالك؟"],["Até logo","أراك لاحقًا"],["Para mim está bom","يناسبني"],["Embora chovesse","رغم أنه أمطر"],["Em outras palavras","بعبارة أخرى"],["Para ser honesto","بصراحة"],["Um conselho","نصيحة"],["No entanto","مع ذلك"],["Naturalmente","بالطبع"]],
+ru:[["Доброй ночи","تصبح على خير"],["Как дела?","كيف حالك؟"],["Увидимся позже","أراك لاحقًا"],["Мне подходит","يناسبني"],["Хотя шёл дождь","رغم أنه أمطر"],["Другими словами","بعبارة أخرى"],["Если честно","بصراحة"],["Совет","نصيحة"],["Тем не менее","مع ذلك"],["Разумеется","بالطبع"]],
+tr:[["İyi geceler","تصبح على خير"],["Nasılsın?","كيف حالك؟"],["Sonra görüşürüz","أراك لاحقًا"],["Benim için uygun","يناسبني"],["Yağmur yağmasına rağmen","رغم أنه أمطر"],["Diğer bir deyişle","بعبارة أخرى"],["Dürüst olmak gerekirse","بصراحة"],["Bir tavsiye","نصيحة"],["Buna rağmen","مع ذلك"],["Tabii ki","بالطبع"]],
+ar:[["تصبح على خير","ليلة سعيدة"],["كيف حالك؟","كيف حالك؟"],["أراك لاحقًا","أراك لاحقًا"],["يناسبني","يناسبني"],["رغم أنه أمطر","رغم أنه أمطر"],["بعبارة أخرى","بعبارة أخرى"],["بصراحة","بصراحة"],["نصيحة","نصيحة"],["مع ذلك","مع ذلك"],["بالطبع","بالطبع"]],
+ja:[["おやすみなさい","تصبح على خير"],["お元気ですか？","كيف حالك؟"],["また後で","أراك لاحقًا"],["大丈夫です","يناسبني"],["雨が降っていたが","رغم أنه أمطر"],["言い換えれば","بعبارة أخرى"],["正直に言うと","بصراحة"],["アドバイス","نصيحة"],["それにもかかわらず","مع ذلك"],["もちろん","بالطبع"]]};
+
+const GRAM={en:["Present Simple + adjective","Present Simple for routines"],fr:["Présent simple, verbes en -er","Pronominal verbs"],es:["Presente simple, -ar/-er/-ir","Ser vs estar"],de:["Präsens, Verb am Satzende","Wechselpräpositionen"],it:["Presente semplice","Indicativo vs congiuntivo"],pt:["Presente","Verbo ser vs estar"],ru:["Настоящее время","Вид глагола"],tr:["Geniş zaman","-de/-da ekleri"],ar:["المضارع البسيط","الفاعل والمفعول به"],ja:["です・ます形","敬語レベル"]};
+
+const TITLES={A2:["Basics","Bases","Básico","Grundlagen","Base","Básico","Основы","Temel","أساسيات","基礎"],
+B1:["Everyday","Quotidien","Conversación","Alltag","Quotidiano","Dia a dia","Быт","Günlük","يومي","日常"],
+B2:["Fluency","Aisance","Fluidez","Fluss","Fluidità","Fluência","Свободная речь","Akıcılık","طلاقة","上級"],
+C1:["Advanced","Courant","Avanzado","Fortgeschritten","Avanzato","Avançado","Продвинутый","İleri","متقدم","上級"],
+C2:["Mastery","Maîtrise","Maestría","Meisterschaft","Maestria","Domínio","Совершенство","Uzmanlık","إتقان","最上級"]};
+
+/* ============ STATE ============ */
+const KEY="lingo_v2";
+function defaults(){return{xp:0,streak:0,last:null,badges:[],progress:{},daily:null,fav:"en",rate:0.85,tsec:20,auto:true,gkey:"",voice:"Kore"}}
+function load(){try{return Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return defaults()}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10)}
+function streakUp(){const t=today();if(S.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=(S.last===y)?S.streak+1:1;S.last=t;save()}}
+function unlocked(code,i){return i===0||(S.progress[code]||0)>=i}
+function pass(code,i){S.progress[code]=Math.max(S.progress[code]||0,i+1);save()}
+function addBadge(b){if(S.badges.indexOf(b)<0)S.badges.push(b)}
+
+/* ============ TTS ============ */
+let VOICES=[];
+function refreshVoices(){try{VOICES=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){VOICES=[]}}
+if(window.speechSynthesis){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices}
+function bestVoice(code){const pre=code.split("-")[0].toLowerCase();
+ const v=VOICES.filter(x=>x.lang&&x.lang.toLowerCase().replace(/_/g,"-").indexOf(pre)===0);
+ return v.find(x=>x.localService&&!/Google/i.test(x.name))||v.find(x=>x.localService)||v[0]||null}
+function speakBrowser(text,code,rate){try{
+ if(!window.speechSynthesis||!text)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(String(text));
+ const lg=LANGS.find(l=>l.code===code);
+ u.lang=lg?lg.tts:code;
+ const bv=bestVoice(code);if(bv)u.voice=bv;
+ let r=rate||S.rate;
+ if(code==="ja"||code==="ar")r=Math.min(r,0.9);
+ u.rate=Math.max(0.4,Math.min(1.3,r));u.pitch=1;u.volume=1;
+ speechSynthesis.speak(u);
+}catch(e){}}
+function speechReady(){return !!S.gkey||!!window.speechSynthesis}
+const CACHE=new Map();let AC=null,SRC=null,ERR="";
+function b64pcm(b){const bin=atob(b),n=bin.length>>1,f=new Float32Array(n);
+ for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;f[i]=v/32768}return f}
+async function speak(text,code,rate){
+ if(!text)return;
+ if(!S.gkey){speakBrowser(text,code,rate);return}
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+  if(AC.state==="suspended")await AC.resume();
+  if(SRC){try{SRC.stop()}catch(e){}}
+  const k=S.voice+"|"+text;let pcm=CACHE.get(k);
+  if(!pcm){
+   setStatus("⏳ جاري تحميل الصوت...");
+   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key="+encodeURIComponent(S.gkey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:String(text)}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}}}})});
+   const j=await r.json();
+   if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+   const d=j.candidates[0].content.parts[0].inlineData.data;
+   pcm=b64pcm(d);CACHE.set(k,pcm);
+  }
+  const buf=AC.createBuffer(1,pcm.length,24000);buf.copyToChannel(pcm,0);
+  SRC=AC.createBufferSource();SRC.buffer=buf;SRC.playbackRate.value=Math.max(0.6,Math.min(1.2,(rate||S.rate)/0.85*0.95));
+  SRC.connect(AC.destination);SRC.start();setStatus("✅ Gemini جاهز");
+ }catch(e){ERR=String(e.message||e);setStatus("⚠️ خطأ Gemini: "+ERR+" — تم التحويل لصوت المتصفح");speakBrowser(text,code,rate)}
+}
+function setStatus(t){const e=document.getElementById("gst");if(e)e.textContent=t}
+function setKey(v){S.gkey=v.trim();save();setStatus(S.gkey?"✅ تم حفظ المفتاح — اضغط تجربة النطق":"بدون مفتاح: صوت المتصفح")}
+function setVoice(v){S.voice=v;save()}
+function esc(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+
+/* ============ QUESTIONS ============ */
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}
+function wordsFor(code,i){return code==="en"?L[i][3]:VOCAB[code]}
+function poolFor(code){return code==="en"?L.flatMap(l=>l[3]).concat(VOCAB.en):VOCAB[code]}
+function mk(w,dir,pool,kind){
+ const a=dir?1:0,b=dir?0:1;
+ const dis=shuffle(pool.filter(v=>v[a]!==w[a]&&v[b]!==w[b]).map(v=>v[b]));
+ const uniq=[];dis.forEach(d=>{if(uniq.indexOf(d)<0&&d!==w[b])uniq.push(d)});
+ const opts=shuffle([w[b]].concat(uniq.slice(0,2)));
+ return{q:dir?"كيف تقول «"+w[1]+"»؟":"ما معنى «"+w[0]+"»؟",opts:opts,ok:opts.indexOf(w[b]),kind:kind,say:dir?null:w[0]};
+}
+function buildQs(code,idx){
+ const lv=L[idx],pool=poolFor(code),ws=shuffle(wordsFor(code,idx)),qs=[];
+ if(code==="en"){qs.push({q:lv[6][0],opts:lv[6][1],ok:lv[6][2],kind:"قاعدة"});qs.push({q:lv[7][0],opts:lv[7][1],ok:lv[7][2],kind:"قاعدة"})}
+ const kinds=[[0,"ترجمة"],[1,"ترجمة عكسية"],[0,"استماع"],[1,"مفردات"],[0,"ترجمة"]];
+ for(let k=0;qs.length<5&&k<kinds.length;k++){
+  const w=ws[k%ws.length],q=mk(w,kinds[k][0],pool,kinds[k][1]);
+  if(kinds[k][1]==="استماع"){q.q="استمع واختر المعنى";q.hide=true}
+  qs.push(q);
+ }
+ return qs;
+}
+
+/* ============ UI ============ */
+let cur=null,view="home",lesson=null,qi=0,qok=0,sel=null,qTimer=null,qLeft=0,bonus=0;
+const app=document.getElementById("app");
+const $=id=>document.getElementById(id);
+function render(){
+ streakUp();
+ clearInterval(qTimer);qTimer=null;
+ try{speechSynthesis.cancel()}catch(e){}
+ if(view==="home")home();
+ else if(view==="lang")langPage();
+ else if(view==="lesson")lessonPage();
+ else if(view==="quiz")quizPage();
+ window.scrollTo(0,0);
+}
+
+function home(){
+ const done=Object.keys(S.progress).filter(k=>S.progress[k]>0).length;
+ const dd=S.daily===today();
+ app.innerHTML=`
+ <h1>🌍 LinGO</h1>
+ <div class="sub">من المتوسط إلى الاحتراف — نطق ذكي واختبار بالوقت</div>
+ <div class="card stats">
+  <div class="stat"><b>${S.xp}</b><span>نقاط XP</span></div>
+  <div class="stat"><b>${S.streak}</b><span>سلسلة الأيام 🔥</span></div>
+  <div class="stat"><b>${done}</b><span>لغات بدأت</span></div>
+  <div class="stat"><b>${S.badges.length}</b><span>شارات</span></div>
+ </div>
+ <div class="card">
+  <b>⚙️ إعدادات النطق والوقت</b>
+  <div class="setrow"><label>سرعة النطق</label><input type="range" min="0.5" max="1.2" step="0.05" value="${S.rate}" oninput="setRate(this.value)"><span class="val" id="vRate">${S.rate}</span></div>
+  <div class="setrow"><label>وقت السؤال (ثانية)</label><input type="range" min="10" max="60" step="5" value="${S.tsec}" oninput="setTsec(this.value)"><span class="val" id="vTsec">${S.tsec}</span></div>
+  <div class="setrow"><label>النطق التلقائي مع السؤال</label><input type="checkbox" ${S.auto?"checked":""} onchange="setAuto(this.checked)"></div>
+  <div class="setrow"><label>مفتاح Gemini</label><input type="password" id="gk" value="${S.gkey}" placeholder="AIza..." onchange="setKey(this.value)" style="flex:2;padding:8px;border-radius:8px;border:1px solid var(--c2);background:var(--c2);color:var(--tx);direction:ltr"></div>
+  <div class="setrow"><label>الصوت</label><select onchange="setVoice(this.value)" style="flex:2;padding:8px;border-radius:8px;border:0;background:var(--c2);color:var(--tx)">${["Kore","Puck","Charon","Zephyr","Aoede","Fenrir","Leda","Orus"].map(v=>`<option ${S.voice===v?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div id="gst" style="font-size:12px;color:var(--mut)">${S.gkey?"Gemini مفعّل":"بدون مفتاح: صوت المتصفح"}</div>
+  <div style="margin-top:10px"><button class="btn ghost" style="margin:0" onclick="testVoice()">🔊 تجربة النطق</button></div>
+ </div>
+ <div class="card">
+  <b>⚡ التحدي اليومي</b>
+  <p style="color:var(--mut);font-size:13px;margin:6px 0 10px">5 أسئلة سريعة من لغتك المفضلة — مكافأة 50 XP</p>
+  <button class="btn ${dd?"ghost":""}" ${dd?"disabled":""} onclick="daily()">${dd?"✅ تم اليوم — عد غدًا":"ابدأ التحدي"}</button>
+ </div>
+ <div class="card">
+  <b>اختر لغة</b>
+  <div class="grid" style="margin-top:10px">
+  ${LANGS.map(l=>{const p=S.progress[l.code]||0;return `
+   <div class="lang" onclick="openLang('${l.code}')">
+    <div class="em">${l.em}</div><b>${l.ar}</b><small>${p}/5 مراحل</small>
+    <div class="bar"><i style="width:${p/5*100}%"></i></div>
+   </div>`}).join("")}
+  </div>
+ </div>
+ <div class="card"><b>الشارات</b><div style="margin-top:8px">${badgesHTML()}</div></div>
+ <div class="card" style="font-size:12px;color:var(--mut)">💾 تقدّمك محفوظ تلقائيًا في المتصفح.</div>`;
+}
+function badgesHTML(){
+ const all=[["first","🎓","أول إنجاز"],["A2","🥉","المستوى A2"],["B1","🥈","المستوى B1"],["B2","🥇","المستوى B2"],["C1","💎","المستوى C1"],["C2","👑","الاحتراف"],["streak3","🔥","3 أيام"],["fast","⚡","إجابة سريعة"],["all","🏆","كل اللغات"]];
+ return all.map(b=>`<span class="badge ${S.badges.indexOf(b[0])>=0?"on":""}">${b[1]} ${b[2]}</span>`).join("");
+}
+function setRate(v){S.rate=parseFloat(v);save();$("vRate").textContent=v}
+function setTsec(v){S.tsec=parseInt(v,10);save();$("vTsec").textContent=v}
+function setAuto(v){S.auto=v;save()}
+function testVoice(){speak("Hello, how are you today?","en")}
+function goHome(){view="home";render()}
+function goLang(){view="lang";render()}
+function openLang(c){cur=c;S.fav=c;save();view="lang";render()}
+
+function langPage(){
+ const l=LANGS.find(x=>x.code===cur),li=LANGS.findIndex(x=>x.code===cur);
+ app.innerHTML=`
+ <button class="back" onclick="goHome()">→ رجوع</button>
+ <div class="card">
+  <h2 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${l.em}</span> ${l.name} <small style="color:var(--mut);font-size:13px">${l.ar}</small></h2>
+  <div style="margin-top:10px"><button class="btn ghost" style="margin:0;width:auto" onclick="speak('${esc(VOCAB[cur][1][0])}','${cur}')">🔊 استمع لنموذج النطق</button></div>
+ </div>
+ ${L.map((lv,i)=>{
+  const u=unlocked(cur,i);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+   <div><b>${lv[0]} — ${TITLES[lv[0]][li]}</b><div style="color:var(--mut);font-size:12px">${lv[2]}</div></div>
+   ${u?`<button class="btn" style="width:auto;margin:0" onclick="startLesson(${i})">ابدأ</button>`:`<span style="color:var(--mut);white-space:nowrap">🔒 مقفول</span>`}
+  </div></div>`;
+ }).join("")}
+ <div class="card"><button class="btn ghost" style="margin:0" onclick="startLesson(0)">مراجعة سريعة</button></div>`;
+}
+
+function startLesson(i){
+ lesson={i:i,code:cur,qs:buildQs(cur,i)};
+ qi=0;qok=0;sel=null;bonus=0;view="lesson";render();
+}
+function lessonPage(){
+ const lv=L[lesson.i],li=LANGS.findIndex(x=>x.code===cur);
+ const ws=wordsFor(cur,lesson.i);
+ app.innerHTML=`
+ <button class="back" onclick="goLang()">→ رجوع</button>
+ <div class="card"><b style="font-size:20px">${lv[0]} — ${TITLES[lv[0]][li]}</b><div style="color:var(--mut);font-size:13px;margin-top:4px">${lv[2]}</div></div>
+ <div class="card">
+  <b>📖 المفردات</b>
+  ${ws.map(w=>`<div class="word"><span>${w[0]}</span><span>${w[1]}</span><button class="spk" onclick="speak('${esc(w[0])}','${cur}')">🔊</button></div>`).join("")}
+ </div>
+ <div class="card"><b>📏 القاعدة</b><p style="margin-top:8px">${lv[4]}</p><p style="color:var(--mut);font-size:13px;margin-top:6px">${cur==="en"?lv[5]:GRAM[cur][lesson.i%2]}</p></div>
+ <div class="card" style="font-size:13px;color:var(--mut)">⏱ الاختبار: ${lesson.qs.length} أسئلة × ${S.tsec} ثانية لكل سؤال • كل إجابة سريعة = نقاط إضافية</div>
+ <button class="btn" onclick="startQuiz()">🧪 ابدأ الاختبار</button>`;
+}
+
+function startQuiz(){qi=1;qok=0;sel=null;bonus=0;view="quiz";render()}
+function daily(){
+ if(S.daily===today())return;
+ cur=S.fav||"en";
+ lesson={i:Math.floor(Math.random()*5),code:cur,daily:true};
+ lesson.qs=buildQs(cur,lesson.i);
+ startQuiz();
+}
+function quizPage(){
+ const qs=lesson.qs;
+ if(qi>qs.length){finish();return}
+ const q=qs[qi-1];
+ app.innerHTML=`
+ <div class="card">
+  <div class="qz"><span>سؤال ${qi} من ${qs.length}</span><span class="timer" id="tm">${S.tsec}s</span></div>
+  <div class="timerbar"><i id="tmb"></i></div>
+  <div style="margin-top:12px"><span class="tag">${q.kind}</span><span class="tag">${lesson.code.toUpperCase()}</span></div>
+  <div class="q">${q.q}</div>
+  ${q.say?`<button class="btn ghost" style="width:auto;margin:0 0 12px" onclick="speak('${esc(q.say)}','${lesson.code}')">🔊 استمع</button>${q.hide?"":`<div style="font-size:20px;margin-bottom:8px">${q.say}</div>`}`:""}
+  ${q.opts.map((o,i)=>`<div class="opt" onclick="pick(${i})">${o}</div>`).join("")}
+  <button class="btn" id="go" disabled onclick="next()">تحقق</button>
+ </div>`;
+ startTimer();
+ if(S.auto&&q.say)setTimeout(()=>{if(sel===null)speak(q.say,lesson.code)},300);
+}
+function startTimer(){
+ const end=Date.now()+S.tsec*1000;qLeft=S.tsec;
+ qTimer=setInterval(()=>{
+  qLeft=Math.max(0,(end-Date.now())/1000);
+  const tm=$("tm"),b=$("tmb");if(!tm)return;
+  tm.textContent=Math.ceil(qLeft)+"s";b.style.width=(qLeft/S.tsec*100)+"%";
+  const low=qLeft<=5;tm.classList.toggle("low",low);b.classList.toggle("low",low);
+  if(qLeft<=0){clearInterval(qTimer);qTimer=null;timeout()}
+ },100);
+}
+function reveal(i){
+ const q=lesson.qs[qi-1],opts=document.querySelectorAll(".opt");
+ for(let j=0;j<opts.length;j++){
+  if(j===q.ok)opts[j].classList.add("right");
+  else if(j===i)opts[j].classList.add("wrong");
+ }
+ const g=$("go");g.disabled=false;g.textContent=qi===lesson.qs.length?"النتيجة":"التالي";
+}
+function pick(i){
+ if(sel!==null)return;
+ sel=i;clearInterval(qTimer);qTimer=null;
+ const q=lesson.qs[qi-1];
+ if(i===q.ok){
+  qok++;S.xp+=20;
+  if(qLeft>=Math.ceil(S.tsec*0.5)){bonus+=5;S.xp+=5;addBadge("fast")}
+ }
+ save();reveal(i);
+}
+function timeout(){if(sel!==null)return;sel=-1;reveal(-1)}
+function next(){qi++;sel=null;render()}
+
+function finish(){
+ const n=lesson.qs.length,need=Math.ceil(n*0.6),ok=qok>=need;
+ let extra="";
+ if(lesson.daily){
+  if(S.daily!==today()){S.daily=today();S.xp+=50;extra="🎁 حصلت على +50 XP من التحدي اليومي"}
+ }else if(ok){
+  pass(lesson.code,lesson.i);S.xp+=10;addBadge("first");addBadge(L[lesson.i][0]);
+  extra="🔓 فُتح المستوى التالي • +10 XP";
+ }
+ if(S.streak>=3)addBadge("streak3");
+ if(LANGS.every(l=>(S.progress[l.code]||0)>=5))addBadge("all");
+ save();
+ const good=lesson.daily||ok;
+ const nextOk=!lesson.daily&&ok&&lesson.i<4;
+ app.innerHTML=`
+ <div class="card" style="text-align:center">
+  <div class="big">${good?"🎉":"💪"}</div>
+  <h2>${qok} / ${n}</h2>
+  <p style="color:var(--mut);margin:8px 0">${good?"أحسنت!":"تحتاج "+need+" إجابات صحيحة على الأقل للنجاح"}</p>
+  ${bonus?`<p>⚡ مكافأة السرعة: +${bonus} XP</p>`:""}
+  ${extra?`<p>${extra}</p>`:""}
+  <p style="margin-top:8px"><b>${S.xp}</b> XP</p>
+  ${nextOk?`<button class="btn" onclick="startLesson(${lesson.i+1})">المستوى التالي ←</button>`:""}
+  ${lesson.daily?"":`<button class="btn ghost" onclick="startLesson(${lesson.i})">إعادة المحاولة</button>`}
+  ${lesson.daily?"":`<button class="btn ghost" onclick="goLang()">المستويات</button>`}
+  <button class="btn ghost" onclick="goHome()">الرئيسية</button>
+ </div>`;
+}
+render();
+</script>
+</body>
+</html>
