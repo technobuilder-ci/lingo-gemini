@@ -154,7 +154,6 @@ const KEY="lingo_v2";
    - الكود يُفعَّل على جهاز واحد فقط. التحقق من الجهاز الأول بيتم على الخادم (Cloudflare Worker).
    - لتغيير الكود: غيّر الصف في جدول قاعدة البيانات (lingo_codes) — لا حاجة لتعديل التطبيق. */
 const ACT_URL="https://lingo-activation.wl2t01.workers.dev";
-const ACT_CODE="TECHNO2020";
 function normCode(v){return String(v||"").toUpperCase().replace(/[\s\-_]/g,"")}
 function deviceId(){
  try{
@@ -177,7 +176,7 @@ async function actFetch(code){
 async function actVerify(){
  if(!S.paid)return;
  try{
-  const st=await actFetch(normCode(S.code||ACT_CODE));
+  const st=await actFetch(normCode(S.code));
   if(st==="taken"||st==="wrong"){S.paid=false;S.code="";save()}
  }catch(e){}
 }
@@ -305,15 +304,33 @@ function codeScreen(){
    الكود يعمل على جهاز واحد فقط.
   </p>
   ${busy?`<p style="margin-top:10px;color:#5ad19b;font-weight:700">✅ التطبيق مفعّل على هذا الجهاز</p>`:`
-  <input class="acode-input" id="acodeIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TECHNO2020" onkeydown="if(event.key==='Enter'){event.preventDefault();tryCode()}">
+  <input class="acode-input" id="acodeIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="اكتب الكود هنا" value="${esc(ACODE_TYPED||'')}" oninput="ACODE_TYPED=this.value" onchange="ACODE_TYPED=this.value" onkeyup="ACODE_TYPED=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();tryCode()}">
   <button class="btn" id="acodeBtn" onclick="tryCode()">تفعيل الكود</button>`}
   <div id="acodeMsg" class="acode-msg" role="status" aria-live="polite"></div>
  </div>
  <div class="card" style="font-size:12px;color:var(--mut)">لو الكود مش شغال، تأكد منه مع اللي باعه لك. التفعيل بيحتاج اتصال بالإنترنت أول مرة بس.</div>`;
 }
+let ACODE_TYPED="";
+function acodeField(){
+ const ids=["acodeIn"];
+ for(let i=0;i<ids.length;i++){const e=document.getElementById(ids[i]);if(e)return e}
+ const q=document.querySelector(".acode-input")||document.querySelector("#app input")||document.querySelector("input[type=text]");
+ if(q)return q;
+ const a=document.activeElement;
+ if(a&&a.tagName==="INPUT")return a;
+ return null;
+}
+function acodeReadRaw(){
+ const f=acodeField();
+ let v=f&&typeof f.value==="string"?f.value:"";
+ if(!v&&ACODE_TYPED)v=ACODE_TYPED;
+ return String(v||"");
+}
 async function tryCode(){
- const inp=$("acodeIn"),btn=$("acodeBtn");
- const code=normCode(inp?inp.value:"");
+ await new Promise(r=>setTimeout(r,0));
+ const inp=acodeField(),btn=$("acodeBtn");
+ const raw=acodeReadRaw();
+ const code=normCode(raw);
  if(!code){setAcode("✏️ اكتب الكود الأول.","err");return}
  if(btn){btn.disabled=true;btn.textContent="جارٍ التفعيل..."}
  setAcode("⏳ بنتأكد من الكود...","");
@@ -321,7 +338,7 @@ async function tryCode(){
  try{st=await actFetch(code)}catch(e){st="error"}
  if(btn){btn.disabled=false;btn.textContent="تفعيل الكود"}
  if(st==="ok"){
-  S.paid=true;S.code=code;save();
+  S.paid=true;S.code=code;ACODE_TYPED="";save();
   setAcode("✅ تم التفعيل — المستويات المدفوعة اتفتحت على هذا الجهاز.","ok");
   setTimeout(()=>{view=cur?"lang":"home";render()},1200);
   return;
